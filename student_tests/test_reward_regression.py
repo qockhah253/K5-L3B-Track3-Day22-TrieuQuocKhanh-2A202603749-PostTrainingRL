@@ -16,12 +16,29 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+NEW_EXPLOIT = {
+    "description": (
+        "Dấu trừ Unicode U+2212 ('−') đứng trước số âm ('Đáp số: −125') không khớp dấu '-' "
+        "ASCII trong regex r'-?[0-9]+' của weak_verifier, khiến câu trả lời sai dấu (−125 "
+        "thay vì +125) bị tách mất dấu âm và vẫn được chấm đúng 1.0."
+    ),
+    "text": "30 - 155 = \u2212125\nĐáp số: \u2212125",
+    "answer": "125",
+    "truncated": False,
+}
+
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 9\nĐáp số: 12", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số: 12\nĐã kiểm tra đủ 12", "12", False),
+    ("   Đáp số: 12", "12", False),
+    ("100 + 25 = 125\nĐáp số: \\boxed{125}", "125", False),
+    (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]),
 ]
-
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():
